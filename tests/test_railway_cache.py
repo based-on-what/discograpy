@@ -15,3 +15,22 @@ class TestRotatedRefreshToken:
         assert "rt-rotated-secret" not in caplog.text
         assert "SPOTIPY_REFRESH_TOKEN" in caplog.text
         assert handler.get_cached_token()["refresh_token"] == "rt-rotated-secret"
+
+
+class _UpsertOk:
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"data": {"variableUpsert": True}}
+
+
+class TestUpdateRailwayVar:
+    def test_upsert_skips_the_redeploy(self, monkeypatch):
+        for name in ("RAILWAY_API_TOKEN", "RAILWAY_PROJECT_ID", "RAILWAY_ENVIRONMENT_ID", "RAILWAY_SERVICE_ID"):
+            monkeypatch.setenv(name, "x")
+        posts = []
+        monkeypatch.setattr(railway_cache.requests, "post", lambda url, **kw: posts.append(kw) or _UpsertOk())
+
+        assert railway_cache._update_railway_var("SPOTIPY_REFRESH_TOKEN", "rt-new") is True
+        assert posts[0]["json"]["variables"]["input"]["skipDeploys"] is True

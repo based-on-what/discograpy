@@ -25,6 +25,8 @@ logger = logging.getLogger(__name__)
 
 _RAILWAY_API = "https://backboard.railway.app/graphql/v2"
 
+RAILWAY_ENV_VARS = ("RAILWAY_API_TOKEN", "RAILWAY_PROJECT_ID", "RAILWAY_ENVIRONMENT_ID", "RAILWAY_SERVICE_ID")
+
 _UPSERT_MUTATION = """
 mutation variableUpsert($input: VariableUpsertInput!) {
     variableUpsert(input: $input)
@@ -105,6 +107,8 @@ def _update_railway_var(name: str, value: str) -> bool:
                         "serviceId": service_id,
                         "name": name,
                         "value": value,
+                        # A redeploy would restart the app for a value it already holds in memory.
+                        "skipDeploys": True,
                     }
                 },
             },

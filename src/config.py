@@ -1,8 +1,11 @@
+import logging
 import os
 
 import spotipy
 from spotipy.cache_handler import CacheFileHandler
 from spotipy.oauth2 import SpotifyOAuth
+
+logger = logging.getLogger(__name__)
 
 SCOPE = "playlist-modify-public playlist-modify-private ugc-image-upload"
 
@@ -42,7 +45,16 @@ def build_spotify_client() -> spotipy.Spotify:
         # de un archivo .cache que desaparece en cada redeploy.
         # RailwayAwareCacheHandler además actualiza SPOTIPY_REFRESH_TOKEN en Railway
         # si Spotify rota el refresh token; requiere RAILWAY_API_TOKEN configurado.
-        from src.services.railway_cache import RailwayAwareCacheHandler
+        from src.services.railway_cache import RAILWAY_ENV_VARS, RailwayAwareCacheHandler
+
+        missing_railway = [name for name in RAILWAY_ENV_VARS if not os.getenv(name)]
+        if missing_railway:
+            logger.warning(
+                "Railway auto-update of a rotated SPOTIPY_REFRESH_TOKEN is disabled "
+                "(missing: %s). If Spotify rotates the token it will live in memory only "
+                "and must be updated by hand before the next restart.",
+                ", ".join(missing_railway),
+            )
 
         cache_handler = RailwayAwareCacheHandler(
             token_info={
