@@ -293,6 +293,17 @@ The filesystem on Railway is ephemeral - anything written to disk is lost on
 redeploy. The `MemoryCacheHandler` in `config.py` exists precisely to avoid
 writing `.cache` files that would vanish between deploys.
 
+### Dependencies - requirements.in + lock
+
+Direct dependencies live in `requirements.in`. `requirements.txt` is the lock
+generated from it (every transitive dependency pinned) and is what Railway
+installs. Never edit `requirements.txt` by hand: change `requirements.in`, then
+run `python tools/lock_requirements.py` (needs Docker). It resolves inside
+`python:<runtime.txt version>-slim`, so the lock matches the Railway runtime,
+and only accepts releases at least 7 days old. `runtime.txt` pins Python for
+both Nixpacks and Railpack; keep it and the lock in step.
+`tests/test_requirements_lock.py` fails when the two files drift apart.
+
 ---
 
 ## Things to avoid
