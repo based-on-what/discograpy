@@ -61,6 +61,11 @@ def index():
     return render_template("index.html")
 
 
+@bp.get("/legal")
+def legal():
+    return render_template("legal.html")
+
+
 @bp.route("/callback")
 def callback():
     from src.web import get_client

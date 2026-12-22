@@ -22,6 +22,14 @@ class TestCors:
         assert "Access-Control-Allow-Origin" not in res.headers
 
 
+class TestLegalPage:
+    def test_legal_page_is_served_and_linked_from_home(self, client):
+        res = client.get("/legal")
+        assert res.status_code == 200
+        assert b"Terms of use" in res.data
+        assert b'href="/legal"' in client.get("/").data
+
+
 class TestRateLimit:
     def test_default_limit_returns_429_json(self, client):
         """The default 200/hour applies to routes without their own limit."""
@@ -40,7 +48,7 @@ class TestRateLimit:
         assert 429 not in statuses[:20]
 
     def test_create_limit_is_stricter_than_search(self, client):
-        """/api/create caps at 5/minute — it writes to the owner's account."""
+        """/api/create caps at 5/minute - it writes to the owner's account."""
         statuses = [client.post("/api/create", json={}).status_code for _ in range(6)]
 
         assert statuses[-1] == 429
