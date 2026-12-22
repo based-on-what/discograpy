@@ -29,6 +29,12 @@ class TestLegalPage:
         assert b"Terms of use" in res.data
         assert b'href="/legal"' in client.get("/").data
 
+    def test_home_attributes_spotify_with_logo_and_link_back(self, client):
+        """Spotify Developer Policy: logo next to Spotify content, plus a link back to it."""
+        home = client.get("/").data
+        assert b'class="spotify-logo"' in home
+        assert b"https://open.spotify.com/artist/" in home
+
 
 class TestRateLimit:
     def test_default_limit_returns_429_json(self, client):
