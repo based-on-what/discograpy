@@ -40,6 +40,8 @@ class TestLegalPage:
         home = client.get("/").data
         assert b"<iframe" not in home
         assert b'id="loadPlayerBtn"' in home
+        # The consent box is hidden via [hidden] after the click; its display:flex must not win.
+        assert b".embed-consent[hidden] { display: none; }" in home
 
 
 class TestRateLimit:
