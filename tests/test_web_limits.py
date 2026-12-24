@@ -35,6 +35,12 @@ class TestLegalPage:
         assert b'class="spotify-logo"' in home
         assert b"https://open.spotify.com/artist/" in home
 
+    def test_spotify_player_loads_only_after_a_click(self, client):
+        """The Spotify iframe can set third-party cookies: none may ship in the page."""
+        home = client.get("/").data
+        assert b"<iframe" not in home
+        assert b'id="loadPlayerBtn"' in home
+
 
 class TestRateLimit:
     def test_default_limit_returns_429_json(self, client):

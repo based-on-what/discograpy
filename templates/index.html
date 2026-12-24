@@ -544,6 +544,10 @@
       }
       .embed-wrap iframe { width: 100%; min-height: 352px; display: block; border: 0; }
       .embed-wrap[hidden] { display: none; }
+      .embed-consent {
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        padding: 28px 16px; text-align: center; font-size: 12px; color: var(--c-muted);
+      }
 
       /* --- Footer ------------------------------------------- */
       footer {
@@ -827,12 +831,10 @@
         </div>
 
         <div class="embed-wrap" id="playlistEmbedWrap" hidden>
-          <iframe
-            id="playlistEmbed"
-            loading="lazy"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            title="Spotify playlist"
-          ></iframe>
+          <div class="embed-consent" id="playlistEmbedConsent">
+            <button type="button" class="btn btn--ghost" id="loadPlayerBtn">Load Spotify player</button>
+            <small>The player is loaded from Spotify, which may set its own cookies.</small>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -1261,8 +1263,7 @@
           $('resPlaylist').textContent = result.playlist_name;
 
           if (result.playlist_id) {
-            $('playlistEmbed').src =
-              `https://open.spotify.com/embed/playlist/${result.playlist_id}?utm_source=generator`;
+            resetPlayer(result.playlist_id);
             showEl($('playlistEmbedWrap'));
 
             const openBtn = $('openSpotifyBtn');
@@ -1312,7 +1313,7 @@
         showCreateAlert('');
         setCreateLoading(false);
 
-        $('playlistEmbed').src = '';
+        resetPlayer('');
         hideEl($('playlistEmbedWrap'));
         hideEl($('openSpotifyBtn'));
 
@@ -1344,6 +1345,26 @@
       /* -- Wire up buttons ---------------------------------- */
       $('createBtn').addEventListener('click', onCreate);
       $('resetBtn').addEventListener('click', onReset);
+
+      /* Spotify's iframe can set third-party cookies, so it loads only on an explicit click. */
+      function resetPlayer(playlistId) {
+        const wrap = $('playlistEmbedWrap');
+        wrap.querySelector('iframe')?.remove();
+        wrap.dataset.playlistId = playlistId;
+        $('playlistEmbedConsent').hidden = false;
+      }
+
+      $('loadPlayerBtn').addEventListener('click', () => {
+        const wrap = $('playlistEmbedWrap');
+        const safeId = (wrap.dataset.playlistId || '').replace(/[^a-zA-Z0-9]/g, '');
+        if (!safeId) return;
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://open.spotify.com/embed/playlist/${safeId}?utm_source=generator`;
+        iframe.title = 'Spotify playlist';
+        iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+        $('playlistEmbedConsent').hidden = true;
+        wrap.appendChild(iframe);
+      });
 
       /* -- Boot --------------------------------------------- */
       initTheme();
